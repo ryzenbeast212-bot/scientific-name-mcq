@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Scientific Name MCQ Practice</title>
+<style>
+body{font-family:Arial, sans-serif; background:#f5f7fa; padding:20px}
+#card{max-width:700px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,.1)}
+#progress{font-weight:bold; margin-bottom:10px}
+.option{padding:10px; margin:8px 0; border:1px solid #ccc; border-radius:6px; cursor:pointer}
+.option.selected{background:#dbeafe}
+.correct{background:#c8f7c5 !important}
+.wrong{background:#f7c5c5 !important}
+#nav{display:flex; justify-content:space-between; margin-top:15px}
+button{padding:8px 16px; border:none; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff}
+button:disabled{background:#999}
+</style>
+</head>
+<body>
+<div id="card">
+<div id="progress"></div>
+<h3 id="q"></h3>
+<div id="opts"></div>
+<div id="nav">
+<button id="prev">⬅ Back</button>
+<button id="next">Next ➡</button>
+</div>
+</div>
+<script>
+const quiz=[
+{c:'Wheat',a:'Triticum aestivum',o:['Triticum aestivum','Oryza sativa','Zea mays','Hordeum vulgare']},
+{c:'Rice',a:'Oryza sativa',o:['Oryza sativa','Triticum aestivum','Zea mays','Sorghum bicolor']},
+{c:'Maize',a:'Zea mays',o:['Zea mays','Oryza sativa','Triticum aestivum','Pennisetum glaucum']},
+{c:'Jowar',a:'Sorghum bicolor',o:['Sorghum bicolor','Zea mays','Pennisetum glaucum','Hordeum vulgare']},
+{c:'Bajra',a:'Pennisetum glaucum',o:['Pennisetum glaucum','Sorghum bicolor','Zea mays','Eleusine coracana']},
+{c:'Ragi',a:'Eleusine coracana',o:['Eleusine coracana','Pennisetum glaucum','Oryza sativa','Triticum aestivum']},
+
+{c:'Chick pea',a:'Cicer arietinum',o:['Cicer arietinum','Pisum sativum','Lens culinaris','Cajanus cajan']},
+{c:'Pigeon pea',a:'Cajanus cajan',o:['Cajanus cajan','Cicer arietinum','Pisum sativum','Lens culinaris']},
+{c:'Lentil',a:'Lens culinaris',o:['Lens culinaris','Cicer arietinum','Pisum sativum','Vigna mungo']},
+{c:'Arhar dal',a:'Cajanus cajan',o:['Cajanus cajan','Cicer arietinum','Lens culinaris','Pisum sativum']},
+
+{c:'Sugarcane',a:'Saccharum officinarum',o:['Saccharum officinarum','Beta vulgaris','Zea mays','Sorghum bicolor']},
+{c:'Sugar beet',a:'Beta vulgaris',o:['Beta vulgaris','Saccharum officinarum','Brassica juncea','Raphanus sativus']},
+
+{c:'Fennel',a:'Foeniculum vulgare',o:['Foeniculum vulgare','Coriandrum sativum','Cuminum cyminum','Pimpinella anisum']},
+{c:'Cardamom',a:'Elettaria cardamomum',o:['Elettaria cardamomum','Amomum subulatum','Piper nigrum','Cinnamomum verum']},
+{c:'Clove',a:'Syzygium aromaticum',o:['Syzygium aromaticum','Cinnamomum verum','Myristica fragrans','Piper nigrum']},
+{c:'Cumin',a:'Cuminum cyminum',o:['Cuminum cyminum','Coriandrum sativum','Foeniculum vulgare','Anethum graveolens']},
+{c:'Coriander',a:'Coriandrum sativum',o:['Coriandrum sativum','Cuminum cyminum','Foeniculum vulgare','Anethum graveolens']},
+{c:'Asafoetida',a:'Ferula asafoetida',o:['Ferula asafoetida','Foeniculum vulgare','Coriandrum sativum','Cuminum cyminum']},
+{c:'Black pepper',a:'Piper nigrum',o:['Piper nigrum','Piper longum','Elettaria cardamomum','Capsicum annuum']},
+
+{c:'Tea',a:'Camellia sinensis',o:['Camellia sinensis','Coffea arabica','Theobroma cacao','Nicotiana tabacum']},
+{c:'Coffee',a:'Coffea arabica',o:['Coffea arabica','Camellia sinensis','Theobroma cacao','Nicotiana tabacum']},
+
+{c:'Groundnut',a:'Arachis hypogaea',o:['Arachis hypogaea','Glycine max','Sesamum indicum','Brassica juncea']},
+{c:'Coconut',a:'Cocos nucifera',o:['Cocos nucifera','Areca catechu','Elaeis guineensis','Phoenix dactylifera']},
+{c:'Soybean',a:'Glycine max',o:['Glycine max','Arachis hypogaea','Sesamum indicum','Brassica juncea']},
+{c:'Mustard',a:'Brassica juncea',o:['Brassica juncea','Brassica nigra','Raphanus sativus','Beta vulgaris']},
+
+{c:'Natural rubber',a:'Hevea brasiliensis',o:['Hevea brasiliensis','Ficus elastica','Manihot esculenta','Cocos nucifera']},
+
+{c:'Cinchona',a:'Cinchona officinalis',o:['Cinchona officinalis','Digitalis purpurea','Papaver somniferum','Withania somnifera']},
+{c:'Digitalis',a:'Digitalis purpurea',o:['Digitalis purpurea','Cinchona officinalis','Papaver somniferum','Atropa belladonna']},
+{c:'Papaver',a:'Papaver somniferum',o:['Papaver somniferum','Cannabis sativa','Digitalis purpurea','Cinchona officinalis']},
+{c:'Aswagandha',a:'Withania somnifera',o:['Withania somnifera','Rauvolfia serpentina','Atropa belladonna','Digitalis purpurea']},
+{c:'Bringraj',a:'Eclipta alba',o:['Eclipta alba','Centella asiatica','Ocimum sanctum','Withania somnifera']},
+{c:'Cannabis',a:'Cannabis sativa',o:['Cannabis sativa','Papaver somniferum','Datura stramonium','Nicotiana tabacum']},
+{c:'Tobacco',a:'Nicotiana tabacum',o:['Nicotiana tabacum','Cannabis sativa','Camellia sinensis','Coffea arabica']},
+
+{c:'Teak',a:'Tectona grandis',o:['Tectona grandis','Dalbergia sissoo','Shorea robusta','Bambusa bambos']},
+{c:'Bamboo',a:'Bambusa bambos',o:['Bambusa bambos','Dendrocalamus strictus','Tectona grandis','Shorea robusta']},
+{c:'Sissoo',a:'Dalbergia sissoo',o:['Dalbergia sissoo','Tectona grandis','Acacia nilotica','Shorea robusta']},
+{c:'Jarul',a:'Lagerstroemia speciosa',o:['Lagerstroemia speciosa','Tectona grandis','Shorea robusta','Dalbergia sissoo']},
+{c:'Mehgani',a:'Swietenia mahagoni',o:['Swietenia mahagoni','Tectona grandis','Shorea robusta','Dalbergia sissoo']},
+{c:'Simul',a:'Bombax ceiba',o:['Bombax ceiba','Butea monosperma','Shorea robusta','Tectona grandis']},
+{c:'Akashmoni',a:'Acacia auriculiformis',o:['Acacia auriculiformis','Acacia nilotica','Dalbergia sissoo','Shorea robusta']},
+{c:'Sal',a:'Shorea robusta',o:['Shorea robusta','Tectona grandis','Dalbergia sissoo','Acacia nilotica']},
+
+{c:'Jute',a:'Corchorus capsularis',o:['Corchorus capsularis','Gossypium herbaceum','Linum usitatissimum','Hibiscus cannabinus']},
+{c:'Cotton',a:'Gossypium herbaceum',o:['Gossypium herbaceum','Corchorus capsularis','Linum usitatissimum','Cannabis sativa']},
+{c:'Hemp',a:'Cannabis sativa',o:['Cannabis sativa','Corchorus capsularis','Gossypium herbaceum','Linum usitatissimum']},
+
+{c:'Okra',a:'Abelmoschus esculentus',o:['Abelmoschus esculentus','Hibiscus rosa-sinensis','Gossypium herbaceum','Corchorus capsularis']},
+{c:'Cabbage',a:'Brassica oleracea',o:['Brassica oleracea','Brassica juncea','Raphanus sativus','Beta vulgaris']},
+{c:'Potato',a:'Solanum tuberosum',o:['Solanum tuberosum','Solanum melongena','Capsicum annuum','Nicotiana tabacum']},
+{c:'Brinjal',a:'Solanum melongena',o:['Solanum melongena','Solanum tuberosum','Capsicum annuum','Solanum lycopersicum']},
+{c:'Cauliflower',a:'Brassica oleracea',o:['Brassica oleracea','Brassica juncea','Raphanus sativus','Daucus carota']},
+{c:'Squash',a:'Cucurbita pepo',o:['Cucurbita pepo','Cucurbita maxima','Lagenaria siceraria','Citrullus lanatus']},
+{c:'Pumpkin',a:'Cucurbita maxima',o:['Cucurbita maxima','Cucurbita pepo','Lagenaria siceraria','Citrullus lanatus']},
+{c:'Bottle gourd',a:'Lagenaria siceraria',o:['Lagenaria siceraria','Cucurbita pepo','Cucumis sativus','Citrullus lanatus']},
+
+{c:'Mango',a:'Mangifera indica',o:['Mangifera indica','Psidium guajava','Artocarpus heterophyllus','Carica papaya']},
+{c:'Orange',a:'Citrus sinensis',o:['Citrus sinensis','Citrus limon','Citrus maxima','Citrus aurantifolia']},
+{c:'Pineapple',a:'Ananas comosus',o:['Ananas comosus','Musa paradisiaca','Carica papaya','Psidium guajava']},
+{c:'Jackfruit',a:'Artocarpus heterophyllus',o:['Artocarpus heterophyllus','Mangifera indica','Psidium guajava','Carica papaya']},
+{c:'Guava',a:'Psidium guajava',o:['Psidium guajava','Mangifera indica','Carica papaya','Citrus sinensis']},
+{c:'Watermelon',a:'Citrullus lanatus',o:['Citrullus lanatus','Cucumis sativus','Cucurbita maxima','Lagenaria siceraria']},
+
+{c:'Marigold',a:'Tagetes erecta',o:['Tagetes erecta','Chrysanthemum indicum','Rosa indica','Polianthes tuberosa']},
+{c:'Chrysanthemum',a:'Chrysanthemum indicum',o:['Chrysanthemum indicum','Tagetes erecta','Rosa indica','Polianthes tuberosa']},
+{c:'Rose',a:'Rosa indica',o:['Rosa indica','Hibiscus rosa-sinensis','Jasminum sambac','Tagetes erecta']},
+{c:'Tuberose',a:'Polianthes tuberosa',o:['Polianthes tuberosa','Chrysanthemum indicum','Tagetes erecta','Rosa indica']}
+];
+let i=0;
+let answers=new Array(quiz.length).fill(null);
+
+function shuffle(arr){
+ for(let j=arr.length-1;j>0;j--){
+  const k=Math.floor(Math.random()*(j+1));
+  [arr[j],arr[k]]=[arr[k],arr[j]];
+ }
+ return arr;
+}
+
+function load(){
+ const q=quiz[i];
+ document.getElementById('progress').innerText=`Question ${i+1} of ${quiz.length}`;
+ document.getElementById('q').innerText=`Scientific name of: ${q.c}`;
+ const box=document.getElementById('opts'); box.innerHTML='';
+ const options=shuffle([...q.o]);
+ options.forEach(o=>{
+  const d=document.createElement('div'); d.className='option'; d.innerText=o;
+  if(answers[i]===o) d.classList.add('selected');
+  d.onclick=()=>{answers[i]=o; load();};
+  box.appendChild(d);
+ });
+ document.getElementById('prev').disabled=i===0;
+ document.getElementById('next').innerText=(i===quiz.length-1)?'Finish':'Next ➡';
+}
+
+document.getElementById('prev').onclick=()=>{if(i>0){i--;load();}};
+document.getElementById('next').onclick=()=>{
+ if(i<quiz.length-1){i++;load();}
+ else showResult();
+};
+
+function showResult(){
+ let correct=0;
+ document.getElementById('opts').innerHTML='';
+ quiz.forEach((q,idx)=>{
+  const p=document.createElement('p');
+  const isRight=answers[idx]===q.a;
+  if(isRight) correct++;
+  p.innerHTML=`${idx+1}. ${q.c} → <b>${answers[idx]||'Not answered'}</b> ${isRight?'✔️':'❌'} (Correct: ${q.a})`;
+  document.getElementById('opts').appendChild(p);
+ });
+ document.getElementById('q').innerText=`Your Score: ${correct} / ${quiz.length}`;
+ document.getElementById('nav').style.display='none';
+}
+load();
+</script>
+</body>
+</html>
